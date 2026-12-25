@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "credit-scorecard"
+version = "0.1.0"
+description = "Credit default model with the checks a lender needs: calibration, approval and error rates by group, reasons for each rejection, and drift alarms."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "piterramon33" }]
+requires-python = ">=3.12"
+keywords = ["credit-risk", "scorecard", "fairness", "calibration", "model-monitoring"]
+dependencies = ["numpy>=1.26", "scikit-learn>=1.5"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+scorecard = "scorecard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scorecard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
