@@ -1,0 +1,131 @@
+{
+  "cutoff": 0.15,
+  "test": {
+    "applicants": 6000,
+    "default_rate": 0.0798,
+    "auc_scorecard": 0.7612,
+    "auc_gradient_boosting": 0.7361,
+    "auc_true_risk": 0.7617,
+    "brier": 0.0663,
+    "calibration_gap": 0.0201,
+    "calibration": [
+      {
+        "predicted": 0.012,
+        "observed": 0.0117,
+        "count": 600
+      },
+      {
+        "predicted": 0.0205,
+        "observed": 0.0267,
+        "count": 600
+      },
+      {
+        "predicted": 0.0276,
+        "observed": 0.0333,
+        "count": 600
+      },
+      {
+        "predicted": 0.0352,
+        "observed": 0.0267,
+        "count": 600
+      },
+      {
+        "predicted": 0.0441,
+        "observed": 0.0467,
+        "count": 600
+      },
+      {
+        "predicted": 0.055,
+        "observed": 0.0483,
+        "count": 600
+      },
+      {
+        "predicted": 0.0697,
+        "observed": 0.0717,
+        "count": 600
+      },
+      {
+        "predicted": 0.0916,
+        "observed": 0.1117,
+        "count": 600
+      },
+      {
+        "predicted": 0.1321,
+        "observed": 0.1483,
+        "count": 600
+      },
+      {
+        "predicted": 0.2697,
+        "observed": 0.2733,
+        "count": 600
+      }
+    ],
+    "approval_rate": 0.881,
+    "by_group": {
+      "A": {
+        "applicants": 3827,
+        "approval_rate": 0.895,
+        "good_payers_approved": 0.9162,
+        "default_rate_when_approved": 0.0546,
+        "mean_predicted": 0.0712,
+        "observed_default_rate": 0.0766
+      },
+      "B": {
+        "applicants": 2173,
+        "approval_rate": 0.8564,
+        "good_payers_approved": 0.8817,
+        "default_rate_when_approved": 0.0586,
+        "mean_predicted": 0.0837,
+        "observed_default_rate": 0.0856
+      },
+      "approval_ratio_low_to_high": 0.957,
+      "good_payer_gap": 0.0345
+    },
+    "by_group_without_income": {
+      "A": {
+        "applicants": 3827,
+        "approval_rate": 0.8819,
+        "good_payers_approved": 0.9029,
+        "default_rate_when_approved": 0.0545,
+        "mean_predicted": 0.0764,
+        "observed_default_rate": 0.0766
+      },
+      "B": {
+        "applicants": 2173,
+        "approval_rate": 0.8997,
+        "good_payers_approved": 0.9215,
+        "default_rate_when_approved": 0.0634,
+        "mean_predicted": 0.074,
+        "observed_default_rate": 0.0856
+      },
+      "approval_ratio_low_to_high": 0.98,
+      "good_payer_gap": 0.0186
+    },
+    "auc_without_income": 0.7418,
+    "psi_vs_training": {
+      "log_income": 0.002,
+      "debt_to_income": 0.002,
+      "missed_payments": 0.0,
+      "history_years": 0.001,
+      "job_years": 0.002,
+      "loan_to_income": 0.004
+    }
+  },
+  "downturn": {
+    "applicants": 8000,
+    "observed_default_rate": 0.1542,
+    "mean_predicted": 0.1055,
+    "calibration_gap": 0.1074,
+    "approval_rate": 0.7911,
+    "default_rate_when_approved": 0.1005,
+    "psi_by_feature": {
+      "log_income": 0.034,
+      "debt_to_income": 0.412,
+      "missed_payments": 0.001,
+      "history_years": 0.002,
+      "job_years": 0.002,
+      "loan_to_income": 0.029
+    },
+    "psi_score": 0.181
+  }
+}
