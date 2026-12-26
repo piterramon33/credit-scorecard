@@ -67,3 +67,23 @@ def test_command_line(capsys):
     assert main(["explain", "--count", "8"]) == 0
     out = capsys.readouterr().out
     assert out.count("predicted default") == 8
+
+
+def test_cutoff_table_moves_the_right_way(fitted):
+    data, model = fitted
+    p, y, g = model.probability(data.X[4000:]), data.defaulted[4000:], data.group[4000:]
+    rows = audit.cutoff_table(p, y, g, [0.08, 0.15, 0.25])
+    approvals = [r["approval_rate"] for r in rows]
+    losses = [r["default_rate_when_approved"] for r in rows]
+    assert approvals == sorted(approvals) and losses == sorted(losses)
+
+
+def test_recalibration_fixes_the_level_after_a_shock(fitted):
+    _, model = fitted
+    shock = generate(6000, seed=11, downturn=True)
+    p = model.probability(shock.X)
+    fix = audit.recalibrate(p[:2000], shock.defaulted[:2000])
+    rest, y = p[2000:], shock.defaulted[2000:]
+    assert abs(fix(rest).mean() - y.mean()) < abs(rest.mean() - y.mean())
+    order_before, order_after = np.argsort(rest), np.argsort(fix(rest))
+    assert np.array_equal(order_before, order_after)  # ranking unchanged

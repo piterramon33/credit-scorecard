@@ -38,3 +38,25 @@ AUC without the income feature: 0.742.
 | score | | 0.181 |
 
 PSI below 0.1 is stable, 0.1 to 0.25 worth watching, above 0.25 needs action.
+
+## Recalibration after the shock
+
+Intercept and slope refitted on 2,000 post-shock loans with known outcomes; measured on the other 6,000.
+
+| | Before | After |
+|---|---:|---:|
+| Mean predicted default (observed 15.4%) | 10.5% | 15.3% |
+| Largest decile gap | 9.8% | 4.3% |
+| Approval rate at the same cut-off | 79.1% | 65.1% |
+| Default rate among approved | 10.1% | 8.4% |
+
+## Cut-off trade-off (test set)
+
+| Decline at | Approved | Default among approved | Approval ratio B/A | Good-payer gap |
+|---:|---:|---:|---:|---:|
+| 8% | 70.3% | 3.8% | 0.91 | 6.7% |
+| 10% | 78.3% | 4.6% | 0.93 | 5.1% |
+| 12% | 83.1% | 5.0% | 0.95 | 3.9% |
+| 15% | 88.1% | 5.6% | 0.96 | 3.5% |
+| 20% | 92.6% | 6.2% | 0.99 | 0.7% |
+| 25% | 95.4% | 6.6% | 0.99 | 0.8% |

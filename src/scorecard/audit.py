@@ -56,3 +56,37 @@ def psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
     a = np.histogram(actual, edges)[0] / len(actual)
     e, a = np.clip(e, 1e-6, None), np.clip(a, 1e-6, None)
     return float(np.sum((a - e) * np.log(a / e)))
+
+
+def cutoff_table(p: np.ndarray, y: np.ndarray, group: np.ndarray, cutoffs: list[float]) -> list[dict[str, float]]:
+    """How approvals, losses and the gap between groups move with the cut-off."""
+    rows = []
+    for cutoff in cutoffs:
+        approved = p < cutoff
+        groups = by_group(p, y, group, approved)
+        rows.append({
+            "cutoff": cutoff,
+            "approval_rate": round(float(approved.mean()), 4),
+            "default_rate_when_approved": round(float(y[approved].mean()), 4) if approved.any() else 0.0,
+            "approval_ratio_low_to_high": groups["approval_ratio_low_to_high"],
+            "good_payer_gap": groups["good_payer_gap"],
+        })
+    return rows
+
+
+def recalibrate(p: np.ndarray, y: np.ndarray):
+    """Refit only the model's intercept and slope on recent outcomes (Platt scaling on the logit).
+
+    The ranking of applicants is kept; only the probabilities move. Needs outcomes
+    that have matured, so in practice it lags the shock by the time defaults take.
+    """
+    from sklearn.linear_model import LogisticRegression
+
+    logit = np.log(np.clip(p, 1e-6, 1 - 1e-6) / np.clip(1 - p, 1e-6, None)).reshape(-1, 1)
+    fit = LogisticRegression().fit(logit, y)
+
+    def apply(q: np.ndarray) -> np.ndarray:
+        z = np.log(np.clip(q, 1e-6, 1 - 1e-6) / np.clip(1 - q, 1e-6, None)).reshape(-1, 1)
+        return fit.predict_proba(z)[:, 1]
+
+    return apply

@@ -54,6 +54,35 @@ caught it:
 PSI measures the change in who applies. It cannot see the part of the shock that the features do not
 explain, so default rates must be monitored too, as they mature.
 
+**Fixing the drift.** Refitting only the model's intercept and slope on 2,000 post-shock loans whose
+outcome is known, and measuring on the other 6,000:
+
+| | Before | After |
+|---|---:|---:|
+| Mean predicted default (observed 15.4%) | 10.5% | 15.3% |
+| Largest gap between predicted and observed, by decile | 9.8% | 4.3% |
+| Approval rate at the same 15% cut-off | 79.1% | 65.1% |
+| Default rate among the approved | 10.1% | 8.4% |
+
+The ranking of applicants is unchanged; only the probabilities move, and with honest probabilities the
+same cut-off approves fewer people and loses less. The catch is time: those 2,000 outcomes take months
+to mature. ("Before" approval and default rates are over all 8,000 post-shock applicants.)
+
+**Where to set the cut-off.** Fairness depends on risk appetite:
+
+| Decline at | Approved | Default among approved | Approval ratio B/A | Good payers: gap A-B |
+|---:|---:|---:|---:|---:|
+| 8% | 70.3% | 3.8% | 0.91 | 6.7 points |
+| 10% | 78.3% | 4.6% | 0.93 | 5.1 points |
+| 12% | 83.1% | 5.0% | 0.95 | 3.9 points |
+| 15% | 88.1% | 5.6% | 0.96 | 3.5 points |
+| 20% | 92.6% | 6.2% | 0.99 | 0.7 points |
+| 25% | 95.4% | 6.6% | 0.99 | 0.8 points |
+
+A stricter lender widens the gap between groups, because group B sits closer to any cut-off on income.
+A looser one closes it at the price of more defaults. The table puts that choice in front of whoever
+signs off the policy.
+
 ## What it does
 
 ```bash
@@ -75,12 +104,14 @@ decline someone, and a linear model makes them exact rather than approximate.
   and calibration, each per group. The four-fifths rule compares the lowest approval rate with the highest.
 - **Proxy check:** the same model refitted without income, to see how much of a group gap runs through it.
 - **Drift:** the population stability index, per feature and for the score, against the training data.
+- **Recalibration:** Platt scaling on the model's logit, fitted on recent matured outcomes.
+- **Cut-off table:** approvals, losses and group gaps at six cut-offs.
 
 ## Limitations
 
 - **Synthetic data**, made by the same person who wrote the model. In it, group affects risk only through
   income. Real data has more proxies (postcode, job type) and messier causes.
-- **One cut-off (15%), chosen in advance.** The fairness numbers move with it.
+- **One cut-off (15%) by default.** The table above shows how the fairness numbers move with it.
 - **Defaults are observed after a year.** The drift section uses them at once; in practice they arrive late.
 - **Two groups.** Real audits cover several attributes and their intersections.
 

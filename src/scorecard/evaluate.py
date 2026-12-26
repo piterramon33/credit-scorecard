@@ -31,6 +31,10 @@ def run(seed: int = 1) -> dict[str, Any]:
 
     shock = generate(8000, seed=seed + 100, downturn=True)
     p_shock = model.probability(shock.X)
+    # 2,000 post-shock loans whose outcome is known; measure the fix on the other 6,000.
+    fix = audit.recalibrate(p_shock[:2000], shock.defaulted[:2000])
+    rest_y, rest_before = shock.defaulted[2000:], p_shock[2000:]
+    rest_after = fix(rest_before)
     psi_features = {f: round(audit.psi(Xtr[:, i], shock.X[:, i]), 3) for i, f in enumerate(FEATURES)}
     psi_test = {f: round(audit.psi(Xtr[:, i], Xte[:, i]), 3) for i, f in enumerate(FEATURES)}
 
@@ -50,6 +54,7 @@ def run(seed: int = 1) -> dict[str, Any]:
             "by_group_without_income": audit.by_group(p_blind, yte, gte, p_blind < CUTOFF),
             "auc_without_income": round(float(roc_auc_score(yte, p_blind)), 4),
             "psi_vs_training": psi_test,
+            "cutoffs": audit.cutoff_table(p, yte, gte, [0.08, 0.10, 0.12, 0.15, 0.20, 0.25]),
         },
         "downturn": {
             "applicants": int(len(shock.defaulted)),
@@ -60,6 +65,17 @@ def run(seed: int = 1) -> dict[str, Any]:
             "default_rate_when_approved": round(float(shock.defaulted[p_shock < CUTOFF].mean()), 4),
             "psi_by_feature": psi_features,
             "psi_score": round(audit.psi(model.probability(Xtr), p_shock), 3),
+            "recalibrated_on": 2000,
+            "after_fix": {
+                "applicants": int(len(rest_y)),
+                "observed_default_rate": round(float(rest_y.mean()), 4),
+                "mean_predicted_before": round(float(rest_before.mean()), 4),
+                "mean_predicted_after": round(float(rest_after.mean()), 4),
+                "calibration_gap_before": round(audit.calibration_gap(rest_before, rest_y), 4),
+                "calibration_gap_after": round(audit.calibration_gap(rest_after, rest_y), 4),
+                "approval_rate_after": round(float((rest_after < CUTOFF).mean()), 4),
+                "default_rate_when_approved_after": round(float(rest_y[rest_after < CUTOFF].mean()), 4),
+            },
         },
     }
 
@@ -94,6 +110,20 @@ def render(r: dict[str, Any]) -> str:
             "| Feature | PSI on the test set | PSI in the downturn |", "|---|---:|---:|"]
     out += [f"| {f} | {t['psi_vs_training'][f]:.3f} | {v:.3f} |" for f, v in d["psi_by_feature"].items()]
     out += [f"| score | | {d['psi_score']:.3f} |", "", "PSI below 0.1 is stable, 0.1 to 0.25 worth watching, above 0.25 needs action.", ""]
+    a = d["after_fix"]
+    out += ["## Recalibration after the shock", "",
+            f"Intercept and slope refitted on {d['recalibrated_on']:,} post-shock loans with known outcomes; "
+            f"measured on the other {a['applicants']:,}.", "",
+            "| | Before | After |", "|---|---:|---:|",
+            f"| Mean predicted default (observed {a['observed_default_rate']:.1%}) | {a['mean_predicted_before']:.1%} | {a['mean_predicted_after']:.1%} |",
+            f"| Largest decile gap | {a['calibration_gap_before']:.1%} | {a['calibration_gap_after']:.1%} |",
+            f"| Approval rate at the same cut-off | {d['approval_rate']:.1%} | {a['approval_rate_after']:.1%} |",
+            f"| Default rate among approved | {d['default_rate_when_approved']:.1%} | {a['default_rate_when_approved_after']:.1%} |", "",
+            "## Cut-off trade-off (test set)", "",
+            "| Decline at | Approved | Default among approved | Approval ratio B/A | Good-payer gap |", "|---:|---:|---:|---:|---:|"]
+    out += [f"| {c['cutoff']:.0%} | {c['approval_rate']:.1%} | {c['default_rate_when_approved']:.1%} | "
+            f"{c['approval_ratio_low_to_high']:.2f} | {c['good_payer_gap']:.1%} |" for c in t["cutoffs"]]
+    out.append("")
     return "\n".join(out)
 
 

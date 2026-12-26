@@ -109,7 +109,51 @@
       "history_years": 0.001,
       "job_years": 0.002,
       "loan_to_income": 0.004
-    }
+    },
+    "cutoffs": [
+      {
+        "cutoff": 0.08,
+        "approval_rate": 0.7033,
+        "default_rate_when_approved": 0.0379,
+        "approval_ratio_low_to_high": 0.908,
+        "good_payer_gap": 0.067
+      },
+      {
+        "cutoff": 0.1,
+        "approval_rate": 0.7828,
+        "default_rate_when_approved": 0.046,
+        "approval_ratio_low_to_high": 0.932,
+        "good_payer_gap": 0.0508
+      },
+      {
+        "cutoff": 0.12,
+        "approval_rate": 0.8312,
+        "default_rate_when_approved": 0.0501,
+        "approval_ratio_low_to_high": 0.95,
+        "good_payer_gap": 0.0392
+      },
+      {
+        "cutoff": 0.15,
+        "approval_rate": 0.881,
+        "default_rate_when_approved": 0.056,
+        "approval_ratio_low_to_high": 0.957,
+        "good_payer_gap": 0.0345
+      },
+      {
+        "cutoff": 0.2,
+        "approval_rate": 0.9262,
+        "default_rate_when_approved": 0.0617,
+        "approval_ratio_low_to_high": 0.986,
+        "good_payer_gap": 0.0067
+      },
+      {
+        "cutoff": 0.25,
+        "approval_rate": 0.9542,
+        "default_rate_when_approved": 0.0659,
+        "approval_ratio_low_to_high": 0.986,
+        "good_payer_gap": 0.0084
+      }
+    ]
   },
   "downturn": {
     "applicants": 8000,
@@ -126,6 +170,17 @@
       "job_years": 0.002,
       "loan_to_income": 0.029
     },
-    "psi_score": 0.181
+    "psi_score": 0.181,
+    "recalibrated_on": 2000,
+    "after_fix": {
+      "applicants": 6000,
+      "observed_default_rate": 0.1545,
+      "mean_predicted_before": 0.1054,
+      "mean_predicted_after": 0.1526,
+      "calibration_gap_before": 0.0976,
+      "calibration_gap_after": 0.0432,
+      "approval_rate_after": 0.6512,
+      "default_rate_when_approved_after": 0.084
+    }
   }
 }
