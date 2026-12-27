@@ -36,6 +36,7 @@ class Applicants:
     defaulted: np.ndarray  # 1 = defaulted within a year
     group: np.ndarray  # "A" or "B": for auditing only, never a model input
     true_risk: np.ndarray
+    months_to_default: np.ndarray  # 1-12 for those who defaulted, 0 otherwise
 
 
 def generate(n: int = 20000, *, seed: int = 1, downturn: bool = False) -> Applicants:
@@ -54,4 +55,7 @@ def generate(n: int = 20000, *, seed: int = 1, downturn: bool = False) -> Applic
     logit = (-2.4 + 4.0 * (dti - 0.3) - 0.9 * (np.log(income) - np.log(40000)) + 0.55 * missed
              - 0.05 * history - 0.06 * job + 1.2 * (loan / income - 0.25) + (0.5 if downturn else 0.0))
     risk = 1 / (1 + np.exp(-logit))
-    return Applicants(X, (rng.random(n) < risk).astype(int), group, risk)
+    defaulted = (rng.random(n) < risk).astype(int)
+    # Drawn last so the applicants above do not change. Most defaults come in the first months.
+    months = np.minimum(12, 1 + np.floor(rng.beta(1.3, 2.2, n) * 12)).astype(int) * defaulted
+    return Applicants(X, defaulted, group, risk, months)

@@ -35,6 +35,17 @@ def run(seed: int = 1) -> dict[str, Any]:
     fix = audit.recalibrate(p_shock[:2000], shock.defaulted[:2000])
     rest_y, rest_before = shock.defaulted[2000:], p_shock[2000:]
     rest_after = fix(rest_before)
+    # Recalibrating early: defaults seen by month m, scaled by the maturation curve of past loans.
+    curve = audit.maturation_curve(data.months_to_default[:cut])
+    early = []
+    for month in (3, 6, 12):
+        seen = (shock.months_to_default[:2000] > 0) & (shock.months_to_default[:2000] <= month)
+        shift, target = audit.early_recalibrate(p_shock[:2000], seen.astype(int), curve[month])
+        adjusted = shift(rest_before)
+        early.append({"month": month, "share_of_defaults_seen_normally": round(curve[month], 3),
+                      "estimated_default_rate": round(float(target), 4),
+                      "mean_predicted_after": round(float(adjusted.mean()), 4),
+                      "calibration_gap_after": round(audit.calibration_gap(adjusted, rest_y), 4)})
     psi_features = {f: round(audit.psi(Xtr[:, i], shock.X[:, i]), 3) for i, f in enumerate(FEATURES)}
     psi_test = {f: round(audit.psi(Xtr[:, i], Xte[:, i]), 3) for i, f in enumerate(FEATURES)}
 
@@ -66,6 +77,7 @@ def run(seed: int = 1) -> dict[str, Any]:
             "psi_by_feature": psi_features,
             "psi_score": round(audit.psi(model.probability(Xtr), p_shock), 3),
             "recalibrated_on": 2000,
+            "early_recalibration": early,
             "after_fix": {
                 "applicants": int(len(rest_y)),
                 "observed_default_rate": round(float(rest_y.mean()), 4),
@@ -119,7 +131,14 @@ def render(r: dict[str, Any]) -> str:
             f"| Largest decile gap | {a['calibration_gap_before']:.1%} | {a['calibration_gap_after']:.1%} |",
             f"| Approval rate at the same cut-off | {d['approval_rate']:.1%} | {a['approval_rate_after']:.1%} |",
             f"| Default rate among approved | {d['default_rate_when_approved']:.1%} | {a['default_rate_when_approved_after']:.1%} |", "",
-            "## Cut-off trade-off (test set)", "",
+            "## Recalibrating before a year has passed", "",
+            "Defaults seen by month m among the 2,000 recent loans, divided by the share of defaults past loans "
+            f"showed by month m. Observed 12-month default on the other 6,000: {a['observed_default_rate']:.1%}.", "",
+            "| Month | Share of defaults normally seen | Estimated 12-month default | Mean predicted after | Largest decile gap |",
+            "|---:|---:|---:|---:|---:|"]
+    out += [f"| {x['month']} | {x['share_of_defaults_seen_normally']:.0%} | {x['estimated_default_rate']:.1%} | "
+            f"{x['mean_predicted_after']:.1%} | {x['calibration_gap_after']:.1%} |" for x in d["early_recalibration"]]
+    out += ["", "## Cut-off trade-off (test set)", "",
             "| Decline at | Approved | Default among approved | Approval ratio B/A | Good-payer gap |", "|---:|---:|---:|---:|---:|"]
     out += [f"| {c['cutoff']:.0%} | {c['approval_rate']:.1%} | {c['default_rate_when_approved']:.1%} | "
             f"{c['approval_ratio_low_to_high']:.2f} | {c['good_payer_gap']:.1%} |" for c in t["cutoffs"]]

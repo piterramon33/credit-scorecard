@@ -87,3 +87,17 @@ def test_recalibration_fixes_the_level_after_a_shock(fitted):
     assert abs(fix(rest).mean() - y.mean()) < abs(rest.mean() - y.mean())
     order_before, order_after = np.argsort(rest), np.argsort(fix(rest))
     assert np.array_equal(order_before, order_after)  # ranking unchanged
+
+
+def test_maturation_curve_and_early_recalibration(fitted):
+    data, model = fitted
+    curve = audit.maturation_curve(data.months_to_default)
+    values = [curve[m] for m in range(1, 13)]
+    assert values == sorted(values) and values[-1] == 1.0 and 0.2 < curve[3] < 0.7
+    assert ((data.months_to_default > 0) == (data.defaulted == 1)).all()
+
+    shock = generate(6000, seed=13, downturn=True)
+    p = model.probability(shock.X)
+    seen = ((shock.months_to_default > 0) & (shock.months_to_default <= 6)).astype(int)
+    shift, target = audit.early_recalibrate(p[:3000], seen[:3000], curve[6])
+    assert abs(shift(p[3000:]).mean() - shock.defaulted[3000:].mean()) < abs(p[3000:].mean() - shock.defaulted[3000:].mean())

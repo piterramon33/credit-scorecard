@@ -90,3 +90,33 @@ def recalibrate(p: np.ndarray, y: np.ndarray):
         return fit.predict_proba(z)[:, 1]
 
     return apply
+
+
+def maturation_curve(months_to_default: np.ndarray) -> dict[int, float]:
+    """Share of all 12-month defaults that have already happened by each month (from past loans)."""
+    times = months_to_default[months_to_default > 0]
+    return {m: float((times <= m).mean()) for m in range(1, 13)}
+
+
+def early_recalibrate(p: np.ndarray, defaulted_so_far: np.ndarray, share_by_now: float):
+    """Shift the model's intercept so its mean matches the default rate expected at 12 months.
+
+    expected = defaults seen so far / share of defaults usually seen by now.
+    Only the level moves; the ranking is kept. It assumes defaults arrive at the
+    same pace as in past loans, which a crisis can change.
+    """
+    target = min(0.99, defaulted_so_far.mean() / share_by_now)
+    logit = np.log(np.clip(p, 1e-6, 1 - 1e-6) / np.clip(1 - p, 1e-6, None))
+    low, high = -10.0, 10.0
+    for _ in range(60):
+        shift = (low + high) / 2
+        if (1 / (1 + np.exp(-(logit + shift)))).mean() < target:
+            low = shift
+        else:
+            high = shift
+
+    def apply(q: np.ndarray) -> np.ndarray:
+        z = np.log(np.clip(q, 1e-6, 1 - 1e-6) / np.clip(1 - q, 1e-6, None))
+        return 1 / (1 + np.exp(-(z + shift)))
+
+    return apply, target

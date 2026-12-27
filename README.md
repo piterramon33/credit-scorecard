@@ -68,6 +68,24 @@ The ranking of applicants is unchanged; only the probabilities move, and with ho
 same cut-off approves fewer people and loses less. The catch is time: those 2,000 outcomes take months
 to mature. ("Before" approval and default rates are over all 8,000 post-shock applicants.)
 
+**Not waiting a year.** Past loans show what share of a year's defaults has already happened by each
+month: the maturation curve. Dividing the defaults seen so far by that share estimates the 12-month
+rate early, and the model's intercept is shifted to match (on the same 2,000 recent loans, measured on
+the other 6,000, where 15.4% defaulted):
+
+| Recalibrate after | Defaults normally seen by then | Estimated 12-month default | Largest decile gap after |
+|---:|---:|---:|---:|
+| 3 months | 36% | 17.3% | 5.2% |
+| 6 months | 71% | 15.4% | 2.2% |
+| 12 months | 100% | 15.3% | 2.3% |
+
+Six months gives practically the 12-month answer in half the time. Three months overshoots: few
+defaults have arrived, and dividing by 36% magnifies the noise. The method assumes defaults arrive at
+the same pace as before the shock. In this data that is true by construction; in a real crisis defaults
+often come sooner, which would push the early estimate higher still. Shifting only the intercept also
+did better here than refitting intercept and slope (2.3% against 4.3% at 12 months), since the shock
+moved the level of risk and not how the features rank it.
+
 **Where to set the cut-off.** Fairness depends on risk appetite:
 
 | Decline at | Approved | Default among approved | Approval ratio B/A | Good payers: gap A-B |
@@ -104,7 +122,8 @@ decline someone, and a linear model makes them exact rather than approximate.
   and calibration, each per group. The four-fifths rule compares the lowest approval rate with the highest.
 - **Proxy check:** the same model refitted without income, to see how much of a group gap runs through it.
 - **Drift:** the population stability index, per feature and for the score, against the training data.
-- **Recalibration:** Platt scaling on the model's logit, fitted on recent matured outcomes.
+- **Recalibration:** Platt scaling on the model's logit, fitted on recent matured outcomes; or, before
+  they mature, an intercept shift to the rate the maturation curve predicts.
 - **Cut-off table:** approvals, losses and group gaps at six cut-offs.
 
 ## Limitations
@@ -112,7 +131,8 @@ decline someone, and a linear model makes them exact rather than approximate.
 - **Synthetic data**, made by the same person who wrote the model. In it, group affects risk only through
   income. Real data has more proxies (postcode, job type) and messier causes.
 - **One cut-off (15%) by default.** The table above shows how the fairness numbers move with it.
-- **Defaults are observed after a year.** The drift section uses them at once; in practice they arrive late.
+- **Defaults are observed over a year.** The early recalibration above assumes the pace at which they
+  arrive does not change with the economy.
 - **Two groups.** Real audits cover several attributes and their intersections.
 
 ## Layout

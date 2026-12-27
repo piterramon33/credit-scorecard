@@ -172,6 +172,29 @@
     },
     "psi_score": 0.181,
     "recalibrated_on": 2000,
+    "early_recalibration": [
+      {
+        "month": 3,
+        "share_of_defaults_seen_normally": 0.358,
+        "estimated_default_rate": 0.1732,
+        "mean_predicted_after": 0.1723,
+        "calibration_gap_after": 0.0523
+      },
+      {
+        "month": 6,
+        "share_of_defaults_seen_normally": 0.706,
+        "estimated_default_rate": 0.1543,
+        "mean_predicted_after": 0.1535,
+        "calibration_gap_after": 0.022
+      },
+      {
+        "month": 12,
+        "share_of_defaults_seen_normally": 1.0,
+        "estimated_default_rate": 0.1535,
+        "mean_predicted_after": 0.1527,
+        "calibration_gap_after": 0.0231
+      }
+    ],
     "after_fix": {
       "applicants": 6000,
       "observed_default_rate": 0.1545,

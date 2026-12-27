@@ -50,6 +50,16 @@ Intercept and slope refitted on 2,000 post-shock loans with known outcomes; meas
 | Approval rate at the same cut-off | 79.1% | 65.1% |
 | Default rate among approved | 10.1% | 8.4% |
 
+## Recalibrating before a year has passed
+
+Defaults seen by month m among the 2,000 recent loans, divided by the share of defaults past loans showed by month m. Observed 12-month default on the other 6,000: 15.4%.
+
+| Month | Share of defaults normally seen | Estimated 12-month default | Mean predicted after | Largest decile gap |
+|---:|---:|---:|---:|---:|
+| 3 | 36% | 17.3% | 17.2% | 5.2% |
+| 6 | 71% | 15.4% | 15.3% | 2.2% |
+| 12 | 100% | 15.3% | 15.3% | 2.3% |
+
 ## Cut-off trade-off (test set)
 
 | Decline at | Approved | Default among approved | Approval ratio B/A | Good-payer gap |
